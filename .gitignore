@@ -24,3 +24,10 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# Kokoro TTS model files
+kokoro-v1.0.onnx
+voices-v1.0.bin
+
+# Generated audio/video outputs (published via rolling GitHub Release)
+video_output/

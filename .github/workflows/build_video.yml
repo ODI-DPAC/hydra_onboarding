@@ -1,0 +1,101 @@
+name: Build onboarding slides, doc, audio, and video
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - onboarding.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-video
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Onboarding Outputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies (ffmpeg, PortAudio, espeak-ng)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libportaudio2 \
+            espeak-ng
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install decktape
+        run: npm install -g decktape
+
+      - name: Set up Python 3.12 (required by kokoro-tts)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install kokoro-tts
+        run: pip install kokoro-tts
+
+      - name: Cache Kokoro v1.0 model files
+        id: cache-kokoro-models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kokoro-tts
+          key: kokoro-v1.0-models
+
+      - name: Download Kokoro v1.0 model files
+        if: steps.cache-kokoro-models.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.cache/kokoro-tts
+          curl -fL -o ~/.cache/kokoro-tts/kokoro-v1.0.onnx \
+            https://github.com/nazdridoy/kokoro-tts/releases/download/v1.0.0/kokoro-v1.0.onnx
+          curl -fL -o ~/.cache/kokoro-tts/voices-v1.0.bin \
+            https://github.com/nazdridoy/kokoro-tts/releases/download/v1.0.0/voices-v1.0.bin
+
+      - name: Render slides, doc page, audio, and video
+        run: |
+          KOKORO_MODEL="$HOME/.cache/kokoro-tts/kokoro-v1.0.onnx" \
+          KOKORO_VOICES="$HOME/.cache/kokoro-tts/voices-v1.0.bin" \
+          ./render_onboarding_outputs.sh
+
+      - name: Commit built slides and doc page to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A slide_outputs doc_output
+          if git diff --cached --quiet; then
+            echo "Slides and doc page unchanged; nothing to commit."
+          else
+            git commit -m "Rebuild onboarding slides and doc page"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Publish video to rolling GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="onboarding-latest"
+          git tag -f "$TAG"
+          git push -f origin "refs/tags/$TAG"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" video_output/onboarding.mp4 --clobber
+          else
+            gh release create "$TAG" video_output/onboarding.mp4 \
+              --title "Hydra Onboarding Video (Latest)" \
+              --notes "Automatically updated from \`onboarding.md\` on \`main\`."
+          fi
