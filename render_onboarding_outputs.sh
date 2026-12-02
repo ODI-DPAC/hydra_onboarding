@@ -60,7 +60,10 @@ python3 extract_narration.py \
 
 # 5. Build a Markdown page pairing each slide image with its narration text.
 mkdir -p doc_output
-mapfile -t slide_images < <(printf '%s\n' slide_outputs/slide_images/onboarding_*.png | sort -V)
+slide_images=()
+while IFS= read -r line; do
+  slide_images+=("$line")
+done < <(printf '%s\n' slide_outputs/slide_images/onboarding_*.png | sort -V)
 
 {
   first=true

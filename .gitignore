@@ -31,3 +31,8 @@ voices-v1.0.bin
 
 # Generated audio/video outputs (published via rolling GitHub Release)
 video_output/
+
+# Hyperframes stuff
+.agents/
+hyperframes_video/
+skills-lock.json
