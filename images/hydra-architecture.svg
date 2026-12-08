@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <!-- You -->
+  <rect x="10" y="135" width="130" height="70" rx="10" fill="#f2f2f2" stroke="#666" stroke-width="2"/>
+  <text x="75" y="166" text-anchor="middle" font-size="18" font-weight="bold">You</text>
+  <text x="75" y="188" text-anchor="middle" font-size="13">SI network, VPN</text>
+  <text x="75" y="203" text-anchor="middle" font-size="13">or telework</text>
+
+  <!-- Login nodes -->
+  <rect x="200" y="85" width="170" height="70" rx="10" fill="#bfe9f5" stroke="#2a8db3" stroke-width="2"/>
+  <text x="285" y="115" text-anchor="middle" font-size="17" font-weight="bold">Login node</text>
+  <text x="285" y="137" text-anchor="middle" font-size="14">hydra-login01</text>
+  <rect x="200" y="185" width="170" height="70" rx="10" fill="#bfe9f5" stroke="#2a8db3" stroke-width="2"/>
+  <text x="285" y="215" text-anchor="middle" font-size="17" font-weight="bold">Login node</text>
+  <text x="285" y="237" text-anchor="middle" font-size="14">hydra-login02</text>
+
+  <!-- Head node -->
+  <rect x="425" y="135" width="150" height="70" rx="10" fill="#f8c9c4" stroke="#c0392b" stroke-width="2"/>
+  <text x="500" y="162" text-anchor="middle" font-size="17" font-weight="bold">Head node</text>
+  <text x="500" y="182" text-anchor="middle" font-size="14">hydra-7</text>
+  <text x="500" y="199" text-anchor="middle" font-size="13" font-style="italic">scheduler</text>
+
+  <!-- Compute nodes -->
+  <rect x="630" y="20" width="260" height="290" rx="12" fill="#ececec" stroke="#888" stroke-width="2"/>
+  <text x="760" y="46" text-anchor="middle" font-size="17" font-weight="bold">74 compute nodes</text>
+  <g fill="#9e9e9e" stroke="#555" stroke-width="1">
+    <rect x="648" y="62"  width="70" height="34" rx="4"/><rect x="725" y="62"  width="70" height="34" rx="4"/><rect x="802" y="62"  width="70" height="34" rx="4"/>
+    <rect x="648" y="104" width="70" height="34" rx="4"/><rect x="725" y="104" width="70" height="34" rx="4"/><rect x="802" y="104" width="70" height="34" rx="4"/>
+    <rect x="648" y="146" width="70" height="34" rx="4"/><rect x="725" y="146" width="70" height="34" rx="4"/><rect x="802" y="146" width="70" height="34" rx="4"/>
+    <rect x="648" y="188" width="70" height="34" rx="4"/><rect x="725" y="188" width="70" height="34" rx="4"/><rect x="802" y="188" width="70" height="34" rx="4"/>
+    <rect x="648" y="230" width="70" height="34" rx="4"/><rect x="725" y="230" width="70" height="34" rx="4"/><rect x="802" y="230" width="70" height="34" rx="4"/>
+  </g>
+  <text x="760" y="292" text-anchor="middle" font-size="13">compute-NN-MM</text>
+
+  <!-- Arrows -->
+  <g stroke="#444" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+    <path d="M140,160 L198,125"/>
+    <path d="M140,180 L198,215"/>
+    <path d="M370,120 L423,160"/>
+    <path d="M370,220 L423,180"/>
+    <path d="M575,170 L628,170"/>
+  </g>
+  <text x="168" y="133" text-anchor="middle" font-size="13" fill="#333">ssh</text>
+  <text x="400" y="122" text-anchor="middle" font-size="13" fill="#333">qsub</text>
+  <text x="400" y="235" text-anchor="middle" font-size="13" fill="#333">qrsh</text>
+  <text x="602" y="160" text-anchor="middle" font-size="12" fill="#333">runs</text>
+
+  <!-- Storage bar -->
+  <rect x="200" y="335" width="690" height="55" rx="10" fill="#fbc25a" stroke="#b7791f" stroke-width="2"/>
+  <text x="545" y="360" text-anchor="middle" font-size="17" font-weight="bold">Shared storage, seen by every node</text>
+  <text x="545" y="381" text-anchor="middle" font-size="14">/home   ·   /data   ·   /scratch</text>
+  <g stroke="#b7791f" stroke-width="2" stroke-dasharray="5,4">
+    <line x1="285" y1="255" x2="285" y2="335"/>
+    <line x1="760" y1="310" x2="760" y2="335"/>
+  </g>
+</svg>
