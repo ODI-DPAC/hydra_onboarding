@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - onboarding.md
+      - images/**
+      - render_onboarding_outputs.sh
+      - extract_narration.py
+      - .github/workflows/build_video.yml
   workflow_dispatch:
 
 permissions:
@@ -35,30 +39,56 @@ jobs:
         uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Set up Node
+        id: setup-node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # decktape is installed into its own prefix so the whole install, plus the
+      # Chrome build puppeteer downloads into ~/.cache/puppeteer, can be cached.
+      # Bump the trailing -v1 in the key to force a fresh install.
+      - name: Cache decktape and its Chrome
+        id: cache-decktape
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/decktape
+            ~/.cache/puppeteer
+          key: decktape-${{ runner.os }}-node${{ steps.setup-node.outputs.node-version }}-v1
+
       - name: Install decktape
-        run: npm install -g decktape
+        if: steps.cache-decktape.outputs.cache-hit != 'true'
+        run: npm install -g --prefix ~/decktape decktape
+
+      - name: Add decktape to PATH
+        run: echo "$HOME/decktape/bin" >> "$GITHUB_PATH"
 
       - name: Set up Python 3.12 (required by kokoro-tts)
+        id: setup-python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install kokoro-tts
-        run: pip install kokoro-tts
-
-      - name: Cache Kokoro v1.0 model files
-        id: cache-kokoro-models
+      # The key includes the exact Python patch version because the venv
+      # symlinks to that interpreter. Bump the trailing -v1 to pick up a newer
+      # kokoro-tts release.
+      - name: Cache kokoro-tts virtual environment
+        id: cache-kokoro-venv
         uses: actions/cache@v4
         with:
-          path: ~/.cache/kokoro-tts
-          key: kokoro-v1.0-models
+          path: ~/kokoro-venv
+          key: kokoro-venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-v1
+
+      - name: Install kokoro-tts
+        if: steps.cache-kokoro-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv ~/kokoro-venv
+          ~/kokoro-venv/bin/pip install kokoro-tts
+
+      - name: Add kokoro-tts to PATH
+        run: echo "$HOME/kokoro-venv/bin" >> "$GITHUB_PATH"
 
       - name: Download Kokoro v1.0 model files
-        if: steps.cache-kokoro-models.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/.cache/kokoro-tts
           curl -fL -o ~/.cache/kokoro-tts/kokoro-v1.0.onnx \
@@ -89,6 +119,22 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      - name: Prepare GitHub Pages site
+        run: |
+          mkdir -p _site
+          cp slide_outputs/onboarding.html _site/index.html
+          cp slide_outputs/onboarding.pdf _site/
+
+      # Publish into the onboarding/ folder of the gh-pages branch. Only that
+      # folder is replaced; the intro slides that build_slides.yml publishes at
+      # the root are left alone.
+      - name: Publish to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          destination_dir: onboarding
 
       - name: Publish video to rolling GitHub Release
         env:

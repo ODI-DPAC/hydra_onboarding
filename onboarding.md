@@ -55,7 +55,7 @@ Let's start with what Hydra is.
 
 ## Hydra (SI/HPC)
 
-![Hydra's compute nodes at the Ashburn data center](images/hydra-overview.jpg){height="480"}
+![Hydra's compute nodes at the Ashburn data center](images/hydra-ashburn.jpg){height="480"}
 
 ::: {.notes}
 Hydra is the Smithsonian Institution's shared high performance computing cluster. It lives in a data center in Ashburn, Virginia, and is used by hundreds of researchers across the Institution.
